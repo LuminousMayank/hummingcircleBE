@@ -1,0 +1,49 @@
+/**
+ * @fileoverview Firestore Security Rules for the Humming Circle application.
+ *
+ * Core Philosophy:
+ * This ruleset provides public read access to session information and allows anyone to submit an invite request. No authentication is required for these operations.
+ *
+ * Data Structure:
+ * - /sessions/{sessionId}: Stores details about each humming circle session. Publicly readable.
+ * - /inviteRequests/{inviteRequestId}: Stores user requests to be invited to a circle. Publicly writable.
+ *
+ * Key Security Decisions:
+ * - Public Read Access: Session data is considered public information and is readable by anyone.
+ * - Public Write Access for Invite Requests:  Invite requests are open to all users to allow easy signup.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read session details.
+     * @path /sessions/{sessionId}
+     * @allow (get, list) - Any user can read session data.
+     * @deny (create, update, delete) - No one can create, update, or delete session data through direct Firestore access.
+     * @principle Public read access for session information.
+     */
+    match /sessions/{sessionId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows anyone to create an invite request.
+     * @path /inviteRequests/{inviteRequestId}
+     * @allow (create) - Any user can create an invite request.
+     * @deny (get, list, update, delete) - Only creation of invite requests is allowed. Other operations are denied.
+     * @principle Public write access for invite requests.
+     */
+    match /inviteRequests/{inviteRequestId} {
+      allow create: if true;
+      allow get: if false;
+      allow list: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
